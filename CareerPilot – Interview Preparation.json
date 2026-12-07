@@ -1,0 +1,299 @@
+{
+  "name": "CareerPilot – Interview Preparation",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "8d7630a7-5c80-4e40-90c1-4fdce7336666",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "4fc2b781-cc16-43c5-b5bd-0d375face297",
+              "name": "Job Role",
+              "value": "Backend Developer",
+              "type": "string"
+            },
+            {
+              "id": "9eed7d57-b507-4d0c-98bb-3d23ae4f4b43",
+              "name": "Experience Level",
+              "value": "Fresher",
+              "type": "string"
+            },
+            {
+              "id": "273626f5-fd8c-437b-b673-b951c06c41af",
+              "name": "Difficulty",
+              "value": "Medium",
+              "type": "string"
+            },
+            {
+              "id": "0ed3dd11-efed-4be6-b757-32788e250aa5",
+              "name": "Company Name",
+              "value": "Amazon",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "e27a740b-b09c-48d0-9311-50d7857ec732",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an expert technical interviewer.\n\nPrepare an interview question set for the following candidate.\n\nJob Role: {{ $json[\"Job Role\"] }}\nExperience Level: {{ $json[\"Experience Level\"] }}\nDifficulty: {{ $json[\"Difficulty\"] }}\n\nGenerate:\n1. 10 technical questions with answers.\n2. 5 coding questions with explanations and expected approaches.\n3. 5 HR interview questions with sample answers.\n4. 5 practical scenario-based questions with answers.\n5. 5 important interview tips.\n\nReturn only valid JSON using this structure:\n\n{\n  \"job_role\": \"\",\n  \"experience_level\": \"\",\n  \"difficulty\": \"\",\n  \"technical_questions\": [],\n  \"coding_questions\": [],\n  \"hr_questions\": [],\n  \"scenario_questions\": [],\n  \"interview_tips\": []\n}\n\nKeep answers suitable for a fresher targeting a Backend Developer role.",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        448,
+        0
+      ],
+      "id": "5c379ebc-ecf5-40be-91c6-dbe74893727f",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        384,
+        208
+      ],
+      "id": "6f39ec65-a940-48e9-96f7-7c05f9f2c665",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "GSls9ZlJUBFlx9UQ",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $input.first().json.text;\n\nconst cleaned = raw\n  .replace(/```json\\s*/i, '')\n  .replace(/```\\s*$/, '')\n  .trim();\n\nconst parsed = JSON.parse(cleaned);\n\nreturn [\n  {\n    json: parsed\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        800,
+        0
+      ],
+      "id": "7e676775-8bd8-4303-90a6-e39adca51702",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "12hhNFPnePCcRvnL4iNl4aO6feFfoLY3zX_cidVTFibA",
+          "mode": "list",
+          "cachedResultName": "CareerPilot AI - Job Tracker",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/12hhNFPnePCcRvnL4iNl4aO6feFfoLY3zX_cidVTFibA/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 135169987,
+          "mode": "list",
+          "cachedResultName": "Interview Preparation",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/12hhNFPnePCcRvnL4iNl4aO6feFfoLY3zX_cidVTFibA/edit#gid=135169987"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Job Role": "={{ $json.job_role }}",
+            "Experience Level": "={{ $json.experience_level }}",
+            "Difficulty": "={{ $json.difficulty }}",
+            "Technical Questions": "={{ JSON.stringify($json.technical_questions) }}",
+            "Coding Questions": "={{ JSON.stringify($json.coding_questions) }}",
+            "HR Questions": "={{ JSON.stringify($json.hr_questions) }}",
+            "Scenario Questions": "={{ JSON.stringify($json.scenario_questions) }}",
+            "Interview Tips": "={{ JSON.stringify($json.interview_tips) }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Job Role",
+              "displayName": "Job Role",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Experience Level",
+              "displayName": "Experience Level",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Difficulty",
+              "displayName": "Difficulty",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Technical Questions",
+              "displayName": "Technical Questions",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Coding Questions",
+              "displayName": "Coding Questions",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "HR Questions",
+              "displayName": "HR Questions",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Scenario Questions",
+              "displayName": "Scenario Questions",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Interview Tips",
+              "displayName": "Interview Tips",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        960,
+        16
+      ],
+      "id": "0f785ed8-c34e-4c45-a28d-7ca303cae0da",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "EoeQllox2glPbFfu",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "a1127687-ae35-4983-81e2-eb7aa94dfff8",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "6694fee016dd6e428c01c6be5fb1922d34c32b7744d0ad3a4084a28969d88fbc"
+  },
+  "nodeGroups": [],
+  "id": "WgF1qZKroG9Im9CK",
+  "tags": []
+}

@@ -1,0 +1,369 @@
+{
+  "name": "CareerPilot - Resume Matcher",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "CareerPilot AI - Resume Matcher",
+        "formDescription": "Upload your resume PDF to analyze your skills and match them with job requirements.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Upload Your Resume",
+              "fieldType": "file",
+              "acceptFileTypes": ".pdf"
+            },
+            {
+              "fieldLabel": "Job Role"
+            },
+            {
+              "fieldLabel": "Job Description",
+              "fieldType": "textarea"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.7,
+      "position": [
+        0,
+        0
+      ],
+      "id": "87c07644-e638-4b06-a604-74f892ab6d12",
+      "name": "On form submission",
+      "webhookId": "b5013db6-23d9-4eae-8762-b04e1cd1dc1c"
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "binaryPropertyName": "Upload_Your_Resume",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.2,
+      "position": [
+        224,
+        0
+      ],
+      "id": "86f8ac97-93f6-439f-b9b0-51a961a3aab2",
+      "name": "Extract from File"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Analyze the following uploaded document as a candidate resume.\n\nDocument text:\n{{ $json.text }}\n\nExtract the following information:\n1. Candidate name\n2. Email address\n3. Phone number\n4. Education\n5. Technical skills\n6. Projects\n7. Work experience or internships\n8. Certifications\n9. Achievements\n\nReturn only valid JSON in this structure:\n\n{\n  \"candidate_name\": \"\",\n  \"email\": \"\",\n  \"phone\": \"\",\n  \"education\": [],\n  \"technical_skills\": [],\n  \"projects\": [],\n  \"experience\": [],\n  \"certifications\": [],\n  \"achievements\": []\n}\n\nIf information is missing, use an empty string or empty array.\nNever invent candidate information.",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        448,
+        0
+      ],
+      "id": "71902ebb-9a98-4d33-9d3a-731b5f576cbc",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        384,
+        208
+      ],
+      "id": "78372b11-7a96-426f-ae6f-0da226aa5236",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "GSls9ZlJUBFlx9UQ",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $input.first().json.text;\n\nconst cleaned = raw\n  .replace(/```json\\s*/i, '')\n  .replace(/```\\s*$/, '')\n  .trim();\n\nconst parsed = JSON.parse(cleaned);\n\nreturn [\n  {\n    json: parsed\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        800,
+        0
+      ],
+      "id": "2976c4d8-3151-4036-ac26-302914e14ff5",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an expert technical recruiter and resume evaluator.\n\nCompare the candidate's resume information with the target job requirements.\n\n**Candidate Resume Data:**\n{{ JSON.stringify($json) }}\n\n**Target Job Role:**\n{{ $('On form submission').first().json['Job Role'] }}\n\n**Target Job Description:**\n{{ $('On form submission').first().json['Job Description'] }}\n\nAnalyze the candidate's suitability for this job.\n\nReturn ONLY valid JSON in this exact structure:\n\n{\n  \"candidate_name\": \"\",\n  \"job_role\": \"\",\n  \"match_percentage\": 0,\n  \"matched_skills\": [],\n  \"missing_skills\": [],\n  \"additional_skills\": [],\n  \"strengths\": [],\n  \"skill_gaps\": [],\n  \"improvement_recommendations\": [],\n  \"overall_assessment\": \"\"\n}\n\nRules:\n- Calculate a reasonable match percentage based on demonstrated skills and job requirements.\n- Do not invent skills, qualifications, or experience.\n- Distinguish missing skills from skills not mentioned in the resume.\n- Keep recommendations practical for a fresher.\n- Return valid JSON only, without Markdown or code fences.",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        1024,
+        0
+      ],
+      "id": "2e2cdac5-3837-48d2-946d-ba71822cb8c5",
+      "name": "Basic LLM Chain1"
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $input.first().json.text;\n\nconst parsed = JSON.parse(raw);\n\nreturn [\n  {\n    json: parsed\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1376,
+        0
+      ],
+      "id": "aec52a87-9b9a-43e1-9f74-96fd148977c0",
+      "name": "Code in JavaScript1"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "12hhNFPnePCcRvnL4iNl4aO6feFfoLY3zX_cidVTFibA",
+          "mode": "list",
+          "cachedResultName": "CareerPilot AI - Job Tracker",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/12hhNFPnePCcRvnL4iNl4aO6feFfoLY3zX_cidVTFibA/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1355383422,
+          "mode": "list",
+          "cachedResultName": "Resume Matching",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/12hhNFPnePCcRvnL4iNl4aO6feFfoLY3zX_cidVTFibA/edit#gid=1355383422"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Candidate Name": "={{ $json.candidate_name }}",
+            "Job Role": "={{ $json.job_role }}",
+            "Match Percentage": "={{ $json.match_percentage }}",
+            "Matched Skills": "={{ $json.matched_skills.join(\", \") }}",
+            "Missing Skills": "={{ $json.missing_skills.join(\", \") }}",
+            "Additional Skills": "={{ $json.additional_skills.join(\", \") }}",
+            "Strengths": "={{ $json.strengths.join(\", \") }}",
+            "Skill Gaps": "={{ $json.skill_gaps.join(\", \") }}",
+            "Recommendations": "={{ $json.improvement_recommendations.join(\", \") }}",
+            "Overall Assessment": "={{ $json.overall_assessment }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Candidate Name",
+              "displayName": "Candidate Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Job Role",
+              "displayName": "Job Role",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Match Percentage",
+              "displayName": "Match Percentage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Matched Skills",
+              "displayName": "Matched Skills",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Missing Skills",
+              "displayName": "Missing Skills",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Additional Skills",
+              "displayName": "Additional Skills",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Strengths",
+              "displayName": "Strengths",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Skill Gaps",
+              "displayName": "Skill Gaps",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Recommendations",
+              "displayName": "Recommendations",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Overall Assessment",
+              "displayName": "Overall Assessment",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1600,
+        0
+      ],
+      "id": "23239a03-bf7c-4ffb-aa1f-544a05121e43",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "EoeQllox2glPbFfu",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Basic LLM Chain1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain1": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "0a0175b3-0f34-4c1d-ad8f-86785dd4a16c",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "6694fee016dd6e428c01c6be5fb1922d34c32b7744d0ad3a4084a28969d88fbc"
+  },
+  "nodeGroups": [],
+  "id": "ei6rbPtEzsvfZWcz",
+  "tags": []
+}

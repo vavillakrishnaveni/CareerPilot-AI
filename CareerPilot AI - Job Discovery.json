@@ -1,0 +1,280 @@
+{
+  "name": "CareerPilot AI - Job Discovery",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "5d805777-a335-40af-b5b6-54ada3bece50",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "97ac2408-44b5-4639-bf13-3ac856f81bf6",
+              "name": "job_role",
+              "value": "Backend Developer",
+              "type": "string"
+            },
+            {
+              "id": "1ded2fce-4a55-495b-8f16-02302f1839f5",
+              "name": "required_skills",
+              "value": "Python, SQL, FastAPI, REST APIs, Git",
+              "type": "string"
+            },
+            {
+              "id": "6f053996-039f-4b02-a219-a3cbf63c92bd",
+              "name": "experience_level",
+              "value": "Fresher / Entry Level",
+              "type": "string"
+            },
+            {
+              "id": "e8a42a1a-c0ac-41af-a8e7-7b6ce50c7009",
+              "name": "job_description",
+              "value": "We are looking for a Python developer with knowledge of REST APIs, SQL databases and backend development.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "a015e341-abf4-455c-980f-860a772487ef",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Analyze the job description below.\n\nJob Role: {{ $json.job_role }}\nRequired Skills: {{ $json.required_skills }}\nExperience Level: {{ $json.experience_level }}\n\nJob Description:\n{{ $json.job_description }}\n\nReturn ONLY valid JSON using this exact structure:\n\n{\n  \"job_role\": \"string\",\n  \"main_responsibilities\": [\"string\"],\n  \"required_skills\": [\"string\"],\n  \"preferred_skills\": [\"string\"],\n  \"resume_keywords\": [\"string\"],\n  \"qualifications\": [\"string\"],\n  \"interview_topics\": [\"string\"]\n}\n\nDo not include markdown or explanations outside the JSON.\nDo not invent information. Use empty arrays if information is unavailable.",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        432,
+        0
+      ],
+      "id": "a746f275-12cc-4186-ac1d-514757a23c11",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "modelName": "=models/gemini-3-flash-preview",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        384,
+        208
+      ],
+      "id": "a5736873-b485-4857-a556-26574a05f760",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "GSls9ZlJUBFlx9UQ",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $input.first().json.text;\n\nconst parsed = JSON.parse(raw);\n\nreturn [\n  {\n    json: parsed\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        704,
+        144
+      ],
+      "id": "3a88b39a-13bb-4acf-9f99-4b9522d6a4f4",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "12hhNFPnePCcRvnL4iNl4aO6feFfoLY3zX_cidVTFibA",
+          "mode": "list",
+          "cachedResultName": "CareerPilot AI - Job Tracker",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/12hhNFPnePCcRvnL4iNl4aO6feFfoLY3zX_cidVTFibA/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Job Analysis",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/12hhNFPnePCcRvnL4iNl4aO6feFfoLY3zX_cidVTFibA/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Job Role": "={{ $json.job_role }}",
+            "Responsibilities": "={{ $json.responsibilities }}",
+            "Required Skills": "={{ JSON.stringify($json.required_skills) }}",
+            "Preferred Skills": "={{ JSON.stringify($json.preferred_skills) }}",
+            "Resume Keywords": "={{ JSON.stringify($json.resume_keywords) }}",
+            "Qualifications": "={{ $json.qualifications }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Job Role",
+              "displayName": "Job Role",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Responsibilities",
+              "displayName": "Responsibilities",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Required Skills",
+              "displayName": "Required Skills",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Preferred Skills",
+              "displayName": "Preferred Skills",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Resume Keywords",
+              "displayName": "Resume Keywords",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Qualifications",
+              "displayName": "Qualifications",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        928,
+        144
+      ],
+      "id": "fbae2aff-bf45-410d-b389-1d3ee3bb8270",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "EoeQllox2glPbFfu",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "bfda0d10-d3d1-4cc9-b590-dfbdd5e800c2",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "6694fee016dd6e428c01c6be5fb1922d34c32b7744d0ad3a4084a28969d88fbc"
+  },
+  "nodeGroups": [],
+  "id": "Y3YRLfHaQTDaiKYO",
+  "tags": []
+}

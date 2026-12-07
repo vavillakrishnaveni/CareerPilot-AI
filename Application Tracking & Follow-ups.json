@@ -1,0 +1,268 @@
+{
+  "name": "Application Tracking & Follow-ups",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "37afaf15-badc-4058-8bed-3dc40ef8dc1a",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1c636f41-4cd9-444b-b117-8ad4d35e01ae",
+              "name": "Job Role",
+              "value": "Backend Developer",
+              "type": "string"
+            },
+            {
+              "id": "8c420073-b66e-4022-bb1e-1b859833e32f",
+              "name": "Location",
+              "value": "Hyderabad",
+              "type": "string"
+            },
+            {
+              "id": "a9078edd-03be-4dd6-9319-88b64eaf7fc6",
+              "name": "Application Date",
+              "value": "2026-12-07",
+              "type": "string"
+            },
+            {
+              "id": "f3f52aef-2bc0-4ac3-a0d8-a154e31b468d",
+              "name": "Application Status",
+              "value": "Applied",
+              "type": "string"
+            },
+            {
+              "id": "38a8447f-7ebf-4cfe-bfeb-4f6f2d246245",
+              "name": "Job Source",
+              "value": "LinkedIn",
+              "type": "string"
+            },
+            {
+              "id": "5ab29a1d-0fee-49e7-847e-95313b68d774",
+              "name": "Job Link",
+              "value": "https://careers.google.com/?utm_source=chatgpt.com",
+              "type": "string"
+            },
+            {
+              "id": "3eb0132e-5b5a-4f35-a357-e786fa955057",
+              "name": "Follow-up Date",
+              "value": "2026-12-14",
+              "type": "string"
+            },
+            {
+              "id": "ec30ea5d-e0f1-482f-a965-0aaed2b46dde",
+              "name": "Notes",
+              "value": "Application submitted; awaiting response",
+              "type": "string"
+            },
+            {
+              "id": "3dea05b5-cc47-4da3-b3cc-4492f5c4393c",
+              "name": "Company Name",
+              "value": "Google",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "57b5e626-b339-416f-ab58-3c50515dd7f1",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "12hhNFPnePCcRvnL4iNl4aO6feFfoLY3zX_cidVTFibA",
+          "mode": "list",
+          "cachedResultName": "CareerPilot AI - Job Tracker",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/12hhNFPnePCcRvnL4iNl4aO6feFfoLY3zX_cidVTFibA/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1362678099,
+          "mode": "list",
+          "cachedResultName": "Application Tracker ",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/12hhNFPnePCcRvnL4iNl4aO6feFfoLY3zX_cidVTFibA/edit#gid=1362678099"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Job Role": "={{ $json[\"Job Role\"] }}",
+            "Company Name": "={{ $json[\"Company Name\"] }}",
+            "Location": "={{ $json.Location }}",
+            "Application Date": "={{ $json[\"Application Date\"] }}",
+            "Application Status": "={{ $json[\"Application Status\"] }}",
+            "Job Source": "={{ $json[\"Job Source\"] }}",
+            "Job Link": "={{ $json[\"Job Link\"] }}",
+            "Follow-up Date": "={{ $json[\"Follow-up Date\"] }}",
+            "Notes": "={{ $json.Notes }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Company Name",
+              "displayName": "Company Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Job Role",
+              "displayName": "Job Role",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Location",
+              "displayName": "Location",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Application Date",
+              "displayName": "Application Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Application Status",
+              "displayName": "Application Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Job Source",
+              "displayName": "Job Source",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Job Link",
+              "displayName": "Job Link",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Follow-up Date",
+              "displayName": "Follow-up Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Notes",
+              "displayName": "Notes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        448,
+        0
+      ],
+      "id": "18b29545-b385-4625-aea6-ae46e3f6023e",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "EoeQllox2glPbFfu",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "054eb098-bd7c-4010-8cd9-fe5e976463b9",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "6694fee016dd6e428c01c6be5fb1922d34c32b7744d0ad3a4084a28969d88fbc"
+  },
+  "nodeGroups": [],
+  "id": "xqbI0wTN0vwC1TCL",
+  "tags": []
+}

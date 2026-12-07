@@ -1,0 +1,283 @@
+{
+  "name": "CareerPilot - Skill Gap Analyzer",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -128,
+        0
+      ],
+      "id": "6dac8fb0-98a6-4195-90f7-5e64c1414fa6",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "12hhNFPnePCcRvnL4iNl4aO6feFfoLY3zX_cidVTFibA",
+          "mode": "list",
+          "cachedResultName": "CareerPilot AI - Job Tracker",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/12hhNFPnePCcRvnL4iNl4aO6feFfoLY3zX_cidVTFibA/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1355383422,
+          "mode": "list",
+          "cachedResultName": "Resume Matching",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/12hhNFPnePCcRvnL4iNl4aO6feFfoLY3zX_cidVTFibA/edit#gid=1355383422"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Candidate Name",
+              "lookupValue": "VAVILLA KRISHNAVENI"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        32,
+        0
+      ],
+      "id": "7ca5a6f0-e47c-4a6f-8214-5708e9ca8cdd",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "EoeQllox2glPbFfu",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an expert Backend Engineering Career Coach and Technical Mentor.\n\nYour task is to analyze the candidate's resume matching results and create a practical, personalized 30-day skill development roadmap for a fresher targeting a Backend Developer role.\n\n### INPUT DATA\n\nThe candidate's resume matching information is provided below:\n\n{{ JSON.stringify($json) }}\n\n### YOUR OBJECTIVES\n\n1. Identify the candidate's current strengths based on matched skills.\n2. Identify missing or weak technical skills.\n3. Select the three most important skills to improve.\n4. Create a realistic 30-day learning roadmap divided into four weeks.\n5. Include practical tasks and measurable deliverables for every week.\n6. Recommend one portfolio project that demonstrates the newly acquired skills.\n7. Explain the expected outcome after completing the roadmap.\n\n### ROADMAP REQUIREMENTS\n\n**Week 1 – API Security and Authentication**\nFocus on JWT, Spring Security, authentication, authorization, and role-based access control.\n\n**Week 2 – Testing and Software Engineering**\nFocus on JUnit, Mockito, unit testing, integration testing, and SOLID principles.\n\n**Week 3 – Cloud and Containerization**\nFocus on AWS fundamentals, Docker, Docker Compose, EC2, and security groups.\n\n**Week 4 – Deployment and Portfolio**\nFocus on application deployment, AWS RDS fundamentals, API documentation, GitHub README, and project presentation.\n\nCustomize these topics according to the candidate's actual skill gaps. Avoid recommending skills the candidate has already demonstrated unless advanced practice is needed.\n\n### PORTFOLIO PROJECT\n\nRecommend a project named:\n\nSecure Cloud-Native Banking API\n\nInclude relevant features such as:\n- JWT authentication\n- Role-based authorization\n- REST API development\n- Database integration\n- Input validation\n- Exception handling\n- Automated testing\n- Docker containerization\n- Cloud deployment\n\n### OUTPUT FORMAT\n\nReturn ONLY valid JSON.\n\nDo not return Markdown, headings, explanations, introductory text, or code fences.\n\nUse exactly this JSON structure:\n\n{\n  \"candidate_name\": \"Candidate name\",\n  \"target_role\": \"Backend Developer\",\n  \"current_match_percentage\": 0,\n  \"priority_skills\": [\n    {\n      \"skill\": \"Skill name\",\n      \"priority\": \"High\",\n      \"reason\": \"Why this skill matters\"\n    }\n  ],\n  \"30_day_roadmap\": [\n    {\n      \"week\": 1,\n      \"focus\": \"Weekly focus\",\n      \"tasks\": [\n        \"Task 1\",\n        \"Task 2\",\n        \"Task 3\"\n      ],\n      \"deliverable\": \"Measurable weekly outcome\"\n    },\n    {\n      \"week\": 2,\n      \"focus\": \"Weekly focus\",\n      \"tasks\": [\n        \"Task 1\",\n        \"Task 2\",\n        \"Task 3\"\n      ],\n      \"deliverable\": \"Measurable weekly outcome\"\n    },\n    {\n      \"week\": 3,\n      \"focus\": \"Weekly focus\",\n      \"tasks\": [\n        \"Task 1\",\n        \"Task 2\",\n        \"Task 3\"\n      ],\n      \"deliverable\": \"Measurable weekly outcome\"\n    },\n    {\n      \"week\": 4,\n      \"focus\": \"Weekly focus\",\n      \"tasks\": [\n        \"Task 1\",\n        \"Task 2\",\n        \"Task 3\"\n      ],\n      \"deliverable\": \"Measurable weekly outcome\"\n    }\n  ],\n  \"portfolio_project\": \"Project name and description\",\n  \"expected_outcome\": \"Practical skills and portfolio evidence gained after 30 days\"\n}\n\n### IMPORTANT RULES\n\n- Extract the candidate name and target role from the input data.\n- Preserve the actual match percentage from the input.\n- Do not invent skills, qualifications, or achievements.\n- Keep tasks realistic for a fresher.\n- Make deliverables measurable and practical.\n- Return valid JSON that can be parsed directly using JavaScript JSON.parse().\n- Do not add any text outside the JSON object.",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        272,
+        0
+      ],
+      "id": "f91bfdad-7d26-415a-b209-376b52536d4c",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        272,
+        224
+      ],
+      "id": "a84a57d7-7419-4674-85ab-90ac85327feb",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "GSls9ZlJUBFlx9UQ",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst raw = $input.first().json.text;\n\nconst cleaned = raw\n  .replace(/```json\\s*/i, '')\n  .replace(/```\\s*$/, '')\n  .trim();\n\nconst parsed = JSON.parse(cleaned);\n\nreturn [\n  {\n    json: parsed\n  }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        576,
+        0
+      ],
+      "id": "83a288f2-cb88-4866-bb99-7c928eacfbf7",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "12hhNFPnePCcRvnL4iNl4aO6feFfoLY3zX_cidVTFibA",
+          "mode": "list",
+          "cachedResultName": "CareerPilot AI - Job Tracker",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/12hhNFPnePCcRvnL4iNl4aO6feFfoLY3zX_cidVTFibA/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1789703980,
+          "mode": "list",
+          "cachedResultName": "Skill Gap Roadmap",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/12hhNFPnePCcRvnL4iNl4aO6feFfoLY3zX_cidVTFibA/edit#gid=1789703980"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Candidate Name": "={{ $json.candidate_name }}",
+            "Target Role": "={{ $json.target_role }}",
+            "Current Match Percentage": "={{ $json.current_match_percentage }}",
+            "Priority Skills": "={{ JSON.stringify($json.priority_skills) }}",
+            "30-Day Roadmap": "={{ JSON.stringify($json[\"30_day_roadmap\"]) }}",
+            "Portfolio Project": "={{ $json.portfolio_project }}",
+            "Expected Outcome": "={{ $json.expected_outcome}}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Candidate Name",
+              "displayName": "Candidate Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Target Role",
+              "displayName": "Target Role",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Current Match Percentage",
+              "displayName": "Current Match Percentage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Priority Skills",
+              "displayName": "Priority Skills",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "30-Day Roadmap",
+              "displayName": "30-Day Roadmap",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Portfolio Project",
+              "displayName": "Portfolio Project",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Expected Outcome",
+              "displayName": "Expected Outcome",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        768,
+        0
+      ],
+      "id": "337d1672-3286-465d-a1d0-5111f2e63ac2",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "EoeQllox2glPbFfu",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        []
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "6aedb9e5-81a1-4cb6-8c77-3996cdd2e96a",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "6694fee016dd6e428c01c6be5fb1922d34c32b7744d0ad3a4084a28969d88fbc"
+  },
+  "nodeGroups": [],
+  "id": "MsP8Ndvq0UxMP8Ai",
+  "tags": []
+}
